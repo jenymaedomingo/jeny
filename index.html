@@ -1,0 +1,147 @@
+<script>
+document.body.innerHTML = `
+<style>
+body {
+  font-family: Arial;
+  background: #fff0f5;
+  color: #75445b;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 {
+  color: #d85b91;
+  text-align: center;
+}
+.card {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px #edc5d7;
+}
+button {
+  background: #e58bb0;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 10px;
+}
+input {
+  padding: 10px;
+  border: 1px solid pink;
+  border-radius: 8px;
+}
+li {
+  margin: 12px 0;
+}
+</style>
+
+<div class="container">
+  <h1>🌸 StudyMate</h1>
+  <p style="text-align:center">Your Personal Student Planner 💗</p>
+
+  <div class="card">
+    <h2>Welcome, Student!</h2>
+    <p>Make every day productive!</p>
+    <p id="date"></p>
+  </div>
+
+  <div class="card">
+    <h2>📚 Class Schedule</h2>
+    <p>7:30 AM - 9:30 AM | IT BPO</p>
+    <p>11:00 AM - 2:00 PM | IT ELEC 2</p>
+    <p>2:00 PM - 4:00 PM | Study Time</p>
+  </div>
+
+  <div class="card">
+    <h2>📝 My Tasks</h2>
+    <input id="task" placeholder="Enter your task">
+    <button id="add">Add Task</button>
+    <ul id="list"></ul>
+  </div>
+
+  <div class="card">
+    <h2>📊 My Progress</h2>
+    <h2 id="percent">0%</h2>
+    <div style="background:#f5dce7;border-radius:20px">
+      <div id="bar" style="height:12px;width:0%;background:#e58bb0;border-radius:20px"></div>
+    </div>
+  </div>
+</div>
+`;
+
+document.getElementById("date").textContent =
+  new Date().toDateString();
+
+let tasks = JSON.parse(
+  localStorage.getItem("myTasks") || "[]"
+);
+
+function update() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+
+    const name = document.createElement("span");
+    name.textContent = task.name;
+    name.style.textDecoration =
+      task.done ? "line-through" : "none";
+
+    check.onchange = () => {
+      tasks[index].done = check.checked;
+      save();
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+
+    del.onclick = () => {
+      tasks.splice(index, 1);
+      save();
+    };
+
+    li.append(check, name, del);
+    list.appendChild(li);
+  });
+
+  const completed = tasks.filter(t => t.done).length;
+  const percent = tasks.length
+    ? Math.round(completed / tasks.length * 100)
+    : 0;
+
+  document.getElementById("percent").textContent =
+    percent + "%";
+
+  document.getElementById("bar").style.width =
+    percent + "%";
+}
+
+function save() {
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
+  update();
+}
+
+document.getElementById("add").onclick = () => {
+  const input = document.getElementById("task");
+  if (!input.value.trim()) return;
+
+  tasks.push({
+    name: input.value.trim(),
+    done: false
+  });
+
+  input.value = "";
+  save();
+};
+
+update();
+</script>
